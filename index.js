@@ -5,7 +5,6 @@ require('dotenv').config()
 
 const fs = require('fs')
 const path = require('path')
-const request = require('request')
 const chokidar = require('chokidar')
 const server = require("http").createServer();
 const io = require("socket.io")(server);
@@ -128,13 +127,18 @@ function notify (text) {
   if (process.env.SLACK_URL === '') return
 
   try {
-    request.post(process.env.SLACK_URL, {
-      form: {
+    fetch(process.env.SLACK_URL, {
+      method: 'POST',
+      body: new URLSearchParams({
         payload: JSON.stringify({
           'username': 'rds.deva.co',
           'icon_emoji': ':cloud:',
           'text': text
         })
+      })
+    }).catch(ex => {
+      if (process.env.NODE_ENV !== 'production') {
+        console.log('Slack error: ' + ex)
       }
     })
   } catch (ex) {
